@@ -1,0 +1,21 @@
+[Unit]
+Description=OpenClaw Pi Screen (PCD8544)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=pi
+SupplementaryGroups=spi
+WorkingDirectory=/opt/openclaw-pi-screen
+ExecStartPre=-/usr/bin/python3 -c 'import RPi.GPIO as GPIO; GPIO.setwarnings(False); GPIO.setmode(GPIO.BCM); GPIO.cleanup()'
+ExecStartPre=/bin/sleep 0.4
+Environment="PYTHONPATH=/opt/openclaw-pi-screen/src"
+ExecStart=/usr/bin/python3 /opt/openclaw-pi-screen/main.py --demo boot --spi-bus 0 --spi-device 0 --spi-hz 4000000
+Restart=always
+RestartSec=2
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
